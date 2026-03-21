@@ -1,0 +1,27 @@
+services:
+  # Servicio de Base de Datos (PostgreSQL)
+  db:
+    image: postgres:15
+    container_name: bio_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: dev_password  # En el Nivel 2 usaremos secretos, por ahora esto es para dev
+      POSTGRES_DB: genomic_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # Servicio de Python para tu ETL
+  etl_app:
+    build: .
+    container_name: genomic_etl
+    volumes:
+      - .:/app
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://admin:dev_password@db:5432/genomic_db
+
+volumes:
+  postgres_data:
